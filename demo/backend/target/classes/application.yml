@@ -1,0 +1,16 @@
+server:
+  port: 1234
+
+spring:
+  application:
+    name: mall-backend
+
+  jackson:
+    serialization:
+      WRITE_DATES_AS_TIMESTAMPS: false
+
+logging:
+  level:
+    root: INFO
+    org.springframework.web: INFO
+

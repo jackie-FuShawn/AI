@@ -1,0 +1,15 @@
+/Users/jackiechan/AI/demo/backend/src/main/java/com/example/mall/MallApplication.java
+/Users/jackiechan/AI/demo/backend/src/main/java/com/example/mall/controller/AuthController.java
+/Users/jackiechan/AI/demo/backend/src/main/java/com/example/mall/controller/CartController.java
+/Users/jackiechan/AI/demo/backend/src/main/java/com/example/mall/controller/ProductController.java
+/Users/jackiechan/AI/demo/backend/src/main/java/com/example/mall/dto/LoginRequest.java
+/Users/jackiechan/AI/demo/backend/src/main/java/com/example/mall/dto/LoginResponse.java
+/Users/jackiechan/AI/demo/backend/src/main/java/com/example/mall/model/CartItem.java
+/Users/jackiechan/AI/demo/backend/src/main/java/com/example/mall/model/Product.java
+/Users/jackiechan/AI/demo/backend/src/main/java/com/example/mall/security/SecurityConfig.java
+/Users/jackiechan/AI/demo/backend/src/main/java/com/example/mall/security/TokenAuthFilter.java
+/Users/jackiechan/AI/demo/backend/src/main/java/com/example/mall/security/TokenStore.java
+/Users/jackiechan/AI/demo/backend/src/main/java/com/example/mall/security/TokenUser.java
+/Users/jackiechan/AI/demo/backend/src/main/java/com/example/mall/service/AuthService.java
+/Users/jackiechan/AI/demo/backend/src/main/java/com/example/mall/service/CartService.java
+/Users/jackiechan/AI/demo/backend/src/main/java/com/example/mall/service/ProductService.java
