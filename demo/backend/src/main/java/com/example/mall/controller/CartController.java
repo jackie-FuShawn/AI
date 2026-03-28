@@ -60,6 +60,7 @@ public class CartController {
         return cartService.removeItem(username, productId);
     }
 
+
     @PostMapping("/checkout")
     public ResponseEntity<CheckoutResponse> checkout(Authentication authentication) {
         String username = authentication.getName();
