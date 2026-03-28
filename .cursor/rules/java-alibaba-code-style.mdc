@@ -1,0 +1,86 @@
+---
+description: Java 语言规范与工程实践（参考阿里巴巴 Java 开发手册）
+globs: "**/*.java"
+alwaysApply: false
+---
+
+# Java 编程规范（阿里巴巴风格）
+
+以下约定参考《阿里巴巴 Java 开发手册》核心思想，修改代码时须遵守。
+
+## 命名
+
+- **类/接口**：`UpperCamelCase`，名词或名词短语；抽象类可用 `Abstract`/`Base` 前缀，异常类以 `Exception` 结尾。
+- **方法/参数/成员变量**：`lowerCamelCase`，动词或动宾短语；布尔方法用 `is/has/can` 前缀。
+- **常量**：`UPPER_SNAKE_CASE`，全大写单词间下划线；语义完整，避免魔法数字（应定义为命名常量）。
+- **包名**：全小写，单数名词，点分隔；避免与 JDK、常用库冲突。
+
+## 格式与排版
+
+- 缩进 **4 空格**，不使用 Tab；单行字符数建议 **≤120**（团队可统一 100/120）。
+- 左大括号不换行（K&R），`if/for/while` 必须使用大括号，即使只有一行。
+- 运算符与逗号后加空格；方法参数逗号后加空格。
+- 空行分隔逻辑块；相关字段、方法分组排列。
+
+## 面向对象与设计
+
+- **覆写**方法必须加 `@Override`；**弃用** API 使用 `@Deprecated` 并说明替代方案。
+- 类成员访问顺序建议：`static` 字段 → 实例字段 → 构造方法 → 方法。
+- 避免通过对象引用访问 `static` 成员，应使用类名。
+- `equals` 与 `hashCode` 必须同时覆写且语义一致；比较包装类型用 `equals`，注意 `null`。
+- 接口优先于抽象类；组合优于继承；依赖抽象（接口）而非具体实现。
+
+## 集合与字符串
+
+- 集合声明使用接口类型：`List<T> list = new ArrayList<>()`；指定泛型，禁止裸类型。
+- 判断集合空：使用 `isEmpty()`，不要 `size() == 0`。
+- 不要在 `for` 循环中用 `+` 拼接字符串，使用 `StringBuilder`。
+- `subList` 返回视图，勿强转回原具体类型；结构会变更时先 `new ArrayList<>(list.subList(...))`。
+
+## 并发
+
+- 线程池由 `ThreadPoolExecutor` 显式创建并命名，避免 `Executors` 便捷方法隐藏队列与拒绝策略风险（按团队统一例外）。
+- `SimpleDateFormat` 非线程安全，优先 `DateTimeFormatter`（Java 8+）或每线程独立实例。
+- 计数、累加等共享可变状态使用 `Atomic*` 或正确同步，避免误用 `volatile` 代替原子复合操作。
+
+## 异常与日志
+
+- 禁止空 `catch`；禁止捕获 `Throwable`/`Exception` 后仅打印或吞掉；业务可恢复异常与系统异常分层处理。
+- 异常信息应包含 **上下文**（关键参数、业务标识），便于排查。
+- 日志使用 **SLF4J** API：`log.info("userId={}", userId)`，禁止字符串拼接传参。
+- 生产环境避免 `System.out`/`printStackTrace`；敏感信息勿打明文日志。
+
+## 注释与文档
+
+- 类、公共/保护方法、复杂逻辑须有 **Javadoc** 或清晰块注释：说明用途、参数、返回值、异常。
+- 注释解释 **为什么**，而非重复代码 **做了什么**；过时注释及时删改。
+
+## 安全与资源
+
+- `try-with-resources` 关闭实现 `AutoCloseable` 的资源；`finally` 中避免再抛未处理异常掩盖主异常。
+- 外部输入校验与转义；SQL 使用参数化查询，禁止字符串拼接 SQL。
+
+## 示例（正误对照）
+
+```java
+// ❌ BAD：魔法数、无泛型、吞异常
+List list = new ArrayList();
+try {
+    if (list.size() == 0) { /* ... */ }
+} catch (Exception e) {}
+
+// ✅ GOOD：命名常量、泛型、明确处理
+private static final int MAX_RETRY = 3;
+List<String> items = new ArrayList<>();
+if (items.isEmpty()) { /* ... */ }
+try {
+    // ...
+} catch (SpecificException e) {
+    log.warn("operation failed, id={}", id, e);
+    throw new ServiceException("业务失败", e);
+}
+```
+
+## 工具与检查
+
+- 本地与 CI 启用 **Checkstyle / SpotBugs / PMD**（或 Alibaba Java Coding Guidelines 插件）并与本规则对齐。

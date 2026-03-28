@@ -9,13 +9,21 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 
+/**
+ * 演示用内存账号；生产环境应接入数据库与密码哈希（如 BCrypt）。
+ */
 @Service
 public class AuthService {
 
-    // 简单内存用户表：用户名 -> [password, role]
-    private final Map<String, String[]> users = Map.of(
-            "admin", new String[]{"password", "ADMIN"},
-            "user", new String[]{"password", "USER"}
+    /**
+     * 演示账号：用户名 -&gt; 密码与角色。
+     */
+    private record DemoAccount(String password, String role) {
+    }
+
+    private static final Map<String, DemoAccount> DEMO_USERS = Map.of(
+            "admin", new DemoAccount("password", "ADMIN"),
+            "user", new DemoAccount("password", "USER")
     );
 
     private final TokenStore tokenStore;
@@ -25,13 +33,11 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest request) {
-        String[] info = users.get(request.getUsername());
-        if (info == null || !info[0].equals(request.getPassword())) {
+        DemoAccount account = DEMO_USERS.get(request.getUsername());
+        if (account == null || !account.password().equals(request.getPassword())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "用户名或密码错误");
         }
-        String role = info[1];
-        String token = tokenStore.generateToken(request.getUsername(), role);
-        return new LoginResponse(token, request.getUsername(), role);
+        String token = tokenStore.generateToken(request.getUsername(), account.role());
+        return new LoginResponse(token, request.getUsername(), account.role());
     }
 }
-

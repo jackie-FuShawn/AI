@@ -1,23 +1,36 @@
 package com.example.mall.controller;
 
+import com.example.mall.dto.CartItemAddRequest;
+import com.example.mall.dto.CartItemQuantityRequest;
+import com.example.mall.dto.CheckoutOutcome;
+import com.example.mall.dto.CheckoutResponse;
 import com.example.mall.model.CartItem;
+import com.example.mall.model.CheckoutOrder;
 import com.example.mall.service.CartService;
+import com.example.mall.service.CheckoutHistoryService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 
+/**
+ * 购物车与结算接口。
+ */
 @RestController
 @RequestMapping("/api/cart")
 public class CartController {
 
-    private final CartService cartService;
+    private static final String CHECKOUT_SUCCESS_MESSAGE = "结算成功，感谢购买！";
 
-    public CartController(CartService cartService) {
+    private final CartService cartService;
+    private final CheckoutHistoryService checkoutHistoryService;
+
+    public CartController(CartService cartService, CheckoutHistoryService checkoutHistoryService) {
         this.cartService = cartService;
+        this.checkoutHistoryService = checkoutHistoryService;
     }
 
     @GetMapping
@@ -27,20 +40,18 @@ public class CartController {
     }
 
     @PostMapping("/items")
-    public List<CartItem> addItem(Authentication authentication, @RequestBody Map<String, Object> body) {
+    public List<CartItem> addItem(Authentication authentication,
+            @Valid @RequestBody CartItemAddRequest request) {
         String username = authentication.getName();
-        Long productId = ((Number) body.get("productId")).longValue();
-        int quantity = ((Number) body.get("quantity")).intValue();
-        return cartService.addToCart(username, productId, quantity);
+        return cartService.addToCart(username, request.getProductId(), request.getQuantity());
     }
 
     @PutMapping("/items/{productId}")
     public List<CartItem> updateItem(Authentication authentication,
-                                     @PathVariable Long productId,
-                                     @RequestBody Map<String, Object> body) {
+            @PathVariable Long productId,
+            @Valid @RequestBody CartItemQuantityRequest request) {
         String username = authentication.getName();
-        int quantity = ((Number) body.get("quantity")).intValue();
-        return cartService.updateQuantity(username, productId, quantity);
+        return cartService.updateQuantity(username, productId, request.getQuantity());
     }
 
     @DeleteMapping("/items/{productId}")
@@ -50,13 +61,14 @@ public class CartController {
     }
 
     @PostMapping("/checkout")
-    public ResponseEntity<Map<String, Object>> checkout(Authentication authentication) {
+    public ResponseEntity<CheckoutResponse> checkout(Authentication authentication) {
         String username = authentication.getName();
-        BigDecimal total = cartService.checkout(username);
-        return ResponseEntity.ok(Map.of(
-                "total", total,
-                "message", "结算成功，感谢购买！"
-        ));
+        CheckoutOutcome outcome = cartService.checkout(username);
+        Long orderId = null;
+        if (outcome.total().compareTo(BigDecimal.ZERO) > 0 && !outcome.lineItems().isEmpty()) {
+            CheckoutOrder order = checkoutHistoryService.recordOrder(username, outcome.total(), outcome.lineItems());
+            orderId = order.getId();
+        }
+        return ResponseEntity.ok(new CheckoutResponse(orderId, outcome.total(), CHECKOUT_SUCCESS_MESSAGE));
     }
 }
-

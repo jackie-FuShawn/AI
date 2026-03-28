@@ -6,6 +6,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 内存 Token 存储；生产环境应替换为 Redis 或 JWT 等方案。
+ */
 @Component
 public class TokenStore {
 
@@ -25,4 +28,3 @@ public class TokenStore {
         tokenUserMap.remove(token);
     }
 }
-

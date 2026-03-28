@@ -15,8 +15,13 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * 从 {@code Authorization: Bearer &lt;token&gt;} 解析用户并写入 SecurityContext。
+ */
 @Component
 public class TokenAuthFilter extends OncePerRequestFilter {
+
+    private static final String BEARER_PREFIX = "Bearer ";
 
     private final TokenStore tokenStore;
 
@@ -29,11 +34,12 @@ public class TokenAuthFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            String token = authHeader.substring(7);
+        if (authHeader != null && authHeader.startsWith(BEARER_PREFIX)) {
+            String token = authHeader.substring(BEARER_PREFIX.length());
             TokenUser tokenUser = tokenStore.getUserByToken(token);
             if (tokenUser != null) {
-                List<SimpleGrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + tokenUser.role()));
+                List<SimpleGrantedAuthority> authorities = List.of(
+                        new SimpleGrantedAuthority("ROLE_" + tokenUser.role()));
                 Authentication authentication = new UsernamePasswordAuthenticationToken(
                         tokenUser.username(), null, authorities);
                 SecurityContextHolder.getContext().setAuthentication(authentication);
@@ -43,4 +49,3 @@ public class TokenAuthFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 }
-

@@ -1,13 +1,29 @@
 package com.example.mall.model;
 
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
 import java.math.BigDecimal;
 
+/**
+ * 商品领域模型；作为请求体时由 Bean Validation 校验。
+ */
 public class Product {
+
     private Long id;
+
+    @NotBlank
     private String name;
+
     private String description;
+
     private String imageUrl;
+
+    @NotNull
+    @DecimalMin(value = "0.01", inclusive = true)
     private BigDecimal price;
+
     private boolean available;
 
     public Long getId() {
@@ -58,4 +74,3 @@ public class Product {
         this.available = available;
     }
 }
-
